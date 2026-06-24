@@ -1,0 +1,31 @@
+services:
+  roundcubedb:
+    image: mysql:latest
+    container_name: roundcubedb
+    restart: unless-stopped
+    volumes:
+      - ./db/mysql:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PW}
+      - MYSQL_DATABASE=roundcubemail
+  roundcubemail:
+    image: roundcube/roundcubemail:latest
+    container_name: roundcubemail
+    restart: unless-stopped
+    depends_on:
+      - roundcubedb
+    links:
+      - roundcubedb
+    volumes:
+      - ./www:/var/www/html
+    ports:
+      - "127.0.0.1:9001:80"
+    environment:
+      - ROUNDCUBEMAIL_DB_TYPE=mysql
+      - ROUNDCUBEMAIL_DB_HOST=roundcubedb
+      - ROUNDCUBEMAIL_DB_PASSWORD=${MYSQL_ROOT_PW}
+      - ROUNDCUBEMAIL_SKIN=elastic
+      - ROUNDCUBEMAIL_USERNAME_DOMAIN=hoshifu.ru
+      - ROUNDCUBEMAIL_DEFAULT_HOST=tls://mail.hoshifu.ru
+      - ROUNDCUBEMAIL_SMTP_SERVER=tls://mail.hoshifu.ru
+
